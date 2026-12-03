@@ -110,9 +110,11 @@ circuit "postgres_apt" {
 }
 
 # PGDG's yum repository for Rocky Linux, AlmaLinux and RHEL, one per major.
-# PGDG signs each architecture's packages with its own key. The packages are
-# named postgresqlNN-*, so they don't clash with the distribution's own
-# postgresql packages, and EL10 has no module to disable.
+# PGDG signs each architecture's packages with its own key. EL10 has no
+# module to disable, but since 10.2 AppStream ships postgresqlNN-* too, under
+# the same names and laid out like Fedora's. At the same version, dnf picks
+# AppStream's (el10_3 sorts above PGDG.rhel10.3), so PGDG's repository gets a
+# priority above AppStream's default of 99.
 circuit "postgres_el" {
   hosts = local.el_hosts
 
@@ -126,9 +128,10 @@ circuit "postgres_el" {
 
   step "repo" {
     repository {
-      name = "pgdg${local.v}"
-      url  = "https://download.postgresql.org/pub/repos/yum/${local.v}/redhat/rhel-$releasever-$basearch"
-      key  = file("${path.module}/files/pgdg-rpm-${data.conn3x_host.facts[each.key].arch}.asc")
+      name     = "pgdg${local.v}"
+      url      = "https://download.postgresql.org/pub/repos/yum/${local.v}/redhat/rhel-$releasever-$basearch"
+      key      = file("${path.module}/files/pgdg-rpm-${data.conn3x_host.facts[each.key].arch}.asc")
+      priority = 90
     }
   }
 
