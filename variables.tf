@@ -43,11 +43,11 @@ variable "ssh_become" {
 variable "postgres_version" {
   type        = number
   default     = 18
-  description = "PostgreSQL major version to install, from 14 to 18."
+  description = "PostgreSQL major version to install, from 15 to 18."
 
   validation {
-    condition     = contains([14, 15, 16, 17, 18], var.postgres_version)
-    error_message = "postgres_version must be a major PostgreSQL still supports and PGDG still builds: 14, 15, 16, 17 or 18."
+    condition     = contains([15, 16, 17, 18], var.postgres_version)
+    error_message = "postgres_version must be a major PostgreSQL still supports and PGDG still builds: 15, 16, 17 or 18. PostgreSQL 14 reached end of life in November 2026; upgrade it with pg_upgrade first."
   }
 }
 

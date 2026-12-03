@@ -109,7 +109,7 @@ PGDG doesn't publish packages for Fedora 45, or for Fedora on arm64, so on Fedor
 | `ssh_private_key_file` | string | `null` | Path to a private key. When null, Conn3x uses the SSH agent. |
 | `ssh_known_hosts_file` | string | `null` | known_hosts file to check host keys against. When null, `~/.ssh/known_hosts`. Not used for a host object with `host_key`. |
 | `ssh_become` | bool | `false` | Run commands as root through sudo. Set it when `ssh_user` isn't root. |
-| `postgres_version` | number | `18` | Major version to install: 14, 15, 16, 17 or 18. |
+| `postgres_version` | number | `18` | Major version to install: 15, 16, 17 or 18. 14 is no longer accepted: it reached end of life in November 2026 and gets no security fixes. Move a 14 server to a supported major with [`pg_upgrade`](https://www.postgresql.org/docs/current/pgupgrade.html) first. |
 | `listen_addresses` | string | `"localhost"` | Addresses to listen on, comma-separated, such as `"*"` or `"127.0.0.1,10.0.0.5"`. Changing it restarts PostgreSQL. |
 | `settings` | map(string) | `{}` | `postgresql.conf` settings, such as `{ shared_buffers = "1GB" }`. Changing them restarts PostgreSQL. Set `listen_addresses` with its own input. |
 | `hba` | list(object) | Local peer, and scram-sha-256 from `127.0.0.1` and `::1` | `pg_hba.conf` rules, in order. Each has `type`, `database`, `user`, `method`, and `address` for every type but `local`. An address with a `/` must be a valid CIDR network. `method` is one of `trust`, `reject`, `scram-sha-256`, `md5`, `password`, `gss`, `sspi`, `ident`, `peer`, `pam`, `ldap`, `radius` or `cert`. Changing them reloads PostgreSQL. |
