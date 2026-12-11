@@ -20,6 +20,13 @@ data "conn3x_host" "facts" {
       error_message = "Host ${each.key} runs ${self.os_id}, from the ${self.os_family} family. This circuit supports the Debian and Red Hat families."
     }
 
+    # PGDG's apt suite is picked by the Debian or Ubuntu release, so a
+    # Debian derivative such as Linux Mint stops here.
+    postcondition {
+      condition     = self.os_family != "debian" || contains(["debian", "ubuntu"], self.os_id)
+      error_message = "Host ${each.key} runs ${self.os_id}, a Debian derivative. This circuit picks PGDG's apt suite by the Debian or Ubuntu release, so it supports Debian and Ubuntu only."
+    }
+
     postcondition {
       condition     = try(each.value.os, self.os_id) == self.os_id
       error_message = "Host ${each.key} is ${self.os_id}, not the ${try(each.value.os, "")} its os says."
@@ -29,9 +36,10 @@ data "conn3x_host" "facts" {
 
 locals {
   # A host object's os stands in for the facts of a host created in the
-  # same plan, which can't be read until it exists.
+  # same plan, which can't be read until it exists. Otherwise os_family,
+  # not os_id, picks the branch.
   os     = { for name, h in var.hosts : name => try(h.os, data.conn3x_host.facts[name].os_id) }
-  family = { for name, o in local.os : name => contains(["debian", "ubuntu"], o) ? "debian" : "redhat" }
+  family = { for name, h in var.hosts : name => try(contains(["debian", "ubuntu"], h.os) ? "debian" : "redhat", data.conn3x_host.facts[name].os_family) }
 
   v        = var.postgres_version
   codename = { "22.04" = "jammy", "24.04" = "noble", "26.04" = "resolute", "12" = "bookworm", "13" = "trixie" }
